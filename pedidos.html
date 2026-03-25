@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pedidos Açaístel</title>
+  <style>
+    :root{--bg:#2d014d;--card:#5f0099;--card2:#6f13ad;--gold:#ffd54a;--green:#10b461;--red:#ff6565;--text:#fff;--muted:#ead9ff;--line:rgba(255,255,255,.14)}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(180deg,var(--bg),#23003d);color:var(--text)}
+    .page{max-width:1280px;margin:0 auto;padding:20px 16px 40px}
+    .title{font-size:34px;font-weight:800;margin:0 0 6px}
+    .sub{color:var(--muted);margin-bottom:18px}
+    .card{background:linear-gradient(180deg,var(--card),var(--card2));border-radius:24px;padding:18px;margin-bottom:18px;border:1px solid var(--line)}
+    .grid{display:grid;gap:12px}
+    .form-grid{grid-template-columns:1fr 1fr 1.6fr .8fr .9fr auto}
+    .filters{grid-template-columns:2fr 1fr 1fr auto}
+    .summary{grid-template-columns:repeat(5,minmax(0,1fr))}
+    .history-summary{grid-template-columns:repeat(4,minmax(0,1fr))}
+    input,select,button{font:inherit;border:none;outline:none}
+    .field,.select{width:100%;background:#fff;color:#2d014d;padding:14px;border-radius:14px}
+    .btn{background:var(--gold);color:#3d1f00;font-weight:700;padding:14px 16px;border-radius:14px;cursor:pointer}
+    .btn.secondary{background:#fff;color:#4b007d}
+    .metric{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:18px;padding:16px}
+    .metric .t{color:var(--muted);font-size:14px;margin-bottom:8px}
+    .metric .v{font-size:30px;font-weight:800}
+    .code-box{margin-top:10px;padding:12px;border-radius:14px;background:rgba(255,255,255,.08);color:var(--muted);font-size:13px;line-height:1.45}
+    .code-box strong{color:var(--gold)}
+    .day-group{margin-top:18px;border-top:1px solid var(--line)}
+    .day-head{padding:16px 18px;font-weight:800;color:var(--gold);font-size:18px;background:rgba(255,255,255,.05)}
+    .row{display:grid;grid-template-columns:1.1fr 1.9fr .7fr .8fr .9fr 1.3fr;gap:10px;align-items:center;padding:16px 18px;border-top:1px solid var(--line)}
+    .tag{display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;border-radius:999px;font-size:12px;font-weight:700}
+    .pendente{background:rgba(255,255,255,.15);color:#fff}
+    .pago{background:rgba(16,180,97,.18);color:#8dffbe}
+    .actions{display:flex;gap:6px;flex-wrap:wrap}
+    .a-btn{padding:8px 10px;border-radius:10px;background:#fff;color:#4b007d;font-weight:700;cursor:pointer}
+    .a-btn.delete{background:var(--red);color:#fff}
+    .muted{color:var(--muted)}
+    .empty,.tip{padding:16px;color:var(--muted)}
+    .history-table{width:100%;border-collapse:collapse}
+    .history-table th,.history-table td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:center}
+    .history-table th{color:var(--muted);font-size:13px}
+    .history-table th:first-child,.history-table td:first-child{text-align:left}
+    @media (max-width:980px){
+      .form-grid,.filters,.summary,.history-summary{grid-template-columns:1fr 1fr}
+      .row{grid-template-columns:1fr;gap:8px}
+      .row>div{display:flex;justify-content:space-between;gap:8px}
+      .row>div::before{content:attr(data-label);color:var(--muted);font-size:13px;font-weight:700}
+    }
+    @media (max-width:640px){
+      .form-grid,.filters,.summary,.history-summary{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="title">Pedidos Açaístel</div>
+    <div class="sub">Histórico diário por data, busca por nome/telefone/pedido e integração com estoque.</div>
+
+    <div class="card">
+      <div class="grid form-grid">
+        <input id="cliente" class="field" list="clientesSugestoes" placeholder="Cliente">
+        <datalist id="clientesSugestoes"></datalist>
+        <input id="telefone" class="field" list="telefonesSugestoes" placeholder="Telefone">
+        <datalist id="telefonesSugestoes"></datalist>
+        <input id="pedido" class="field" placeholder="Ex: 3 granola leite condensado">
+        <input id="valor" class="field" type="number" step="0.01" placeholder="Valor">
+        <select id="pagamento" class="select">
+          <option value="Pix">Pix</option>
+          <option value="Dinheiro">Dinheiro</option>
+          <option value="Cartão">Cartão</option>
+        </select>
+        <button id="addBtn" class="btn">Adicionar pedido</button>
+      </div>
+
+      <div class="tip">Digite o nome ou telefone para completar o cadastro. Os pedidos continuam salvos por data no Firebase.</div>
+
+      <div class="code-box">
+        <strong>Códigos:</strong><br>
+        1 = Açaí 300 • 2 = Açaí 400 • 3 = Açaí 500 • 4 = Açaí 700<br>
+        10 = Pastel • 20 = Refri lata • 21 = Refri 1L • 30 = Combo 500 + 300
+      </div>
+
+      <div class="grid filters" style="margin-top:12px">
+        <input id="searchInput" class="field" placeholder="Buscar por cliente, telefone ou pedido">
+        <select id="statusFilter" class="select">
+          <option value="todos">Todos os status</option>
+          <option value="Pendente">Pendente</option>
+          <option value="Pago">Pago</option>
+        </select>
+        <input id="dateFilter" class="field" type="date">
+        <button id="refreshBtn" class="btn secondary">Atualizar</button>
+      </div>
+    </div>
+
+    <div class="grid summary">
+      <div class="metric"><div class="t">Pedidos do dia</div><div id="mTotal" class="v">0</div></div>
+      <div class="metric"><div class="t">Pagos do dia</div><div id="mPago" class="v">0</div></div>
+      <div class="metric"><div class="t">Pendentes do dia</div><div id="mPend" class="v">0</div></div>
+      <div class="metric"><div class="t">Valor pago do dia</div><div id="mValor" class="v">R$ 0,00</div></div>
+      <div class="metric"><div class="t">Data filtrada</div><div id="mDataFiltro" class="v">Hoje</div></div>
+    </div>
+
+    <div class="card">
+      <div class="title" style="font-size:24px;margin-bottom:12px">Resumo do histórico</div>
+      <div class="grid history-summary">
+        <div class="metric"><div class="t">Dias com pedidos</div><div id="hDias" class="v">0</div></div>
+        <div class="metric"><div class="t">Total de pedidos</div><div id="hPedidos" class="v">0</div></div>
+        <div class="metric"><div class="t">Total pagos</div><div id="hPagos" class="v">0</div></div>
+        <div class="metric"><div class="t">Valor pago total</div><div id="hValor" class="v">R$ 0,00</div></div>
+      </div>
+
+      <table class="history-table" style="margin-top:14px">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Total pedidos</th>
+            <th>Pagos</th>
+            <th>Pendentes</th>
+            <th>Valor pago</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card" id="lista"></div>
+  </div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, query, orderBy, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBu1hRG2tXqnpZC0aMwADIeHDI4CdOEDCc",
+  authDomain: "raspadinha-atualizada.firebaseapp.com",
+  projectId: "raspadinha-atualizada",
+  storageBucket: "raspadinha-atualizada.firebasestorage.app",
+  messagingSenderId: "287257624054",
+  appId: "1:287257624054:web:79639f835cff59bdb51bd7",
+  measurementId: "G-29CLHSR79B"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const els = {
+  cliente: document.getElementById('cliente'),
+  telefone: document.getElementById('telefone'),
+  pedido: document.getElementById('pedido'),
+  valor: document.getElementById('valor'),
+  pagamento: document.getElementById('pagamento'),
+  addBtn: document.getElementById('addBtn'),
+  searchInput: document.getElementById('searchInput'),
+  statusFilter: document.getElementById('statusFilter'),
+  dateFilter: document.getElementById('dateFilter'),
+  refreshBtn: document.getElementById('refreshBtn'),
+  lista: document.getElementById('lista'),
+  mTotal: document.getElementById('mTotal'),
+  mPago: document.getElementById('mPago'),
+  mPend: document.getElementById('mPend'),
+  mValor: document.getElementById('mValor'),
+  mDataFiltro: document.getElementById('mDataFiltro'),
+  hDias: document.getElementById('hDias'),
+  hPedidos: document.getElementById('hPedidos'),
+  hPagos: document.getElementById('hPagos'),
+  hValor: document.getElementById('hValor'),
+  historyBody: document.getElementById('historyBody'),
+  clientesSugestoes: document.getElementById('clientesSugestoes'),
+  telefonesSugestoes: document.getElementById('telefonesSugestoes'),
+};
+
+let pedidos = [];
+let estoqueMap = {};
+
+const CODIGOS = {"1":"Açaí 300","2":"Açaí 400","3":"Açaí 500","4":"Açaí 700","10":"Pastel","20":"Refri lata","21":"Refri 1L","30":"Combo 500 + 300"};
+
+function normalizePhone(v){ return String(v||'').replace(/\D/g,''); }
+function br(v){ return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+function hoje(){ return new Date().toLocaleDateString('pt-BR'); }
+function hora(){ return new Date().toLocaleTimeString('pt-BR'); }
+function toISO(br){ if(!br || !br.includes('/')) return ''; const [dd,mm,yy]=br.split('/'); return `${yy}-${mm.padStart(2,'0')}-${dd.padStart(2,'0')}`; }
+function esc(t){ return String(t??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;'); }
+function keyName(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(); }
+
+function expandPedidoCodes(text){
+  let t = String(text || '').trim();
+  if(!t) return t;
+  const parts = t.split(/\s+/);
+  const first = parts[0];
+  if(CODIGOS[first]){
+    const resto = parts.slice(1).join(' ').trim();
+    return resto ? `${CODIGOS[first]} + ${resto}` : CODIGOS[first];
+  }
+  return t;
+}
+
+function updateClientSuggestions(){
+  const seenNames = new Set();
+  const seenPhones = new Set();
+  els.clientesSugestoes.innerHTML = '';
+  els.telefonesSugestoes.innerHTML = '';
+  pedidos.forEach(p => {
+    if(p.cliente && !seenNames.has(p.cliente.toLowerCase())){
+      seenNames.add(p.cliente.toLowerCase());
+      const opt = document.createElement('option');
+      opt.value = p.cliente;
+      els.clientesSugestoes.appendChild(opt);
+    }
+    if(p.telefone && !seenPhones.has(normalizePhone(p.telefone))){
+      seenPhones.add(normalizePhone(p.telefone));
+      const opt = document.createElement('option');
+      opt.value = p.telefone;
+      els.telefonesSugestoes.appendChild(opt);
+    }
+  });
+}
+
+async function loadEstoque(){
+  const snap = await getDocs(collection(db,'estoque'));
+  estoqueMap = {};
+  snap.forEach(d => {
+    const data = d.data();
+    if(!data.deleted) estoqueMap[keyName(data.nome)] = { id:d.id, ...data };
+  });
+}
+function buildSnapshotForPedido(pedidoText){
+  const t = keyName(pedidoText);
+  const snap = {};
+  function add(nome, qtd){ const key = keyName(nome); snap[key] = (snap[key] || 0) + qtd; }
+  if (t.includes('300')) { add('copo 300ml', 1); add('acai', 0.3); }
+  if (t.includes('400')) { add('copo 400ml', 1); add('acai', 0.4); }
+  if (t.includes('500')) { add('copo 500ml', 1); add('acai', 0.5); }
+  if (t.includes('700')) { add('copo 700ml', 1); add('acai', 0.7); }
+  if (t.includes('cupuacu')) { add('cupuaçu', t.includes('700')?0.7:t.includes('500')?0.5:t.includes('400')?0.4:0.3); }
+  if (t.includes('acai') || t.includes('cupuacu')) { add('tampa', 1); add('colher', 1); add('sacola', 1); }
+  if (t.includes('pastel')) { add('embalagem pastel', 1); add('papel toalha', 1); add('ketchup', 1); add('maionese', 1); }
+  if (t.includes('avela')) add('creme de avela', 30);
+  if (t.includes('ninho')) add('creme ninho', 30);
+  if (t.includes('morango')) add('creme morango', 30);
+  if (t.includes('amendoim') && t.includes('creme')) add('creme amendoim', 30);
+  if (t.includes('cookies')) add('creme cookies', 30);
+  if (!t.includes('avela') && !t.includes('ninho') && !t.includes('morango') && !t.includes('cookies') && !(t.includes('amendoim') && t.includes('creme')) && (t.includes('acai') || t.includes('cupuacu'))) add('creme', 30);
+  if (t.includes('granola')) add('granola', 15);
+  if (t.includes('amendoim') && !t.includes('creme')) add('amendoim', 15);
+  if (t.includes('ovomaltine')) add('ovomaltine', 15);
+  if (t.includes('leite em po')) add('leite em po', 15);
+  if (t.includes('leite condensado')) add('leite condensado', 20);
+  return snap;
+}
+async function applySnapshot(snapshot, factor){
+  await loadEstoque();
+  for (const [name, qty] of Object.entries(snapshot || {})) {
+    const item = estoqueMap[name];
+    if (!item) continue;
+    const newQty = Math.max(0, Number(item.quantidade || 0) + factor * Number(qty || 0));
+    await updateDoc(doc(db,'estoque', item.id), { quantidade: newQty });
+  }
+}
+async function setPedidoStatus(id, status){
+  const item = pedidos.find(x => x.id === id);
+  if(!item) return;
+  try{
+    if(status === 'Pago' && !item.estoqueAplicado){
+      const snap = buildSnapshotForPedido(item.pedido);
+      await applySnapshot(snap, -1);
+      await updateDoc(doc(db,'pedidos', id), { status: 'Pago', estoqueAplicado: true, estoqueSnapshot: snap, lancadoCaixa: false });
+      item.status = 'Pago'; item.estoqueAplicado = true; item.estoqueSnapshot = snap; item.lancadoCaixa = false;
+    } else if(status === 'Pendente'){
+      if(item.estoqueAplicado && item.estoqueSnapshot){
+        await applySnapshot(item.estoqueSnapshot, +1);
+      }
+      await updateDoc(doc(db,'pedidos', id), { status: 'Pendente', estoqueAplicado: false, estoqueSnapshot: null, lancadoCaixa: false });
+      item.status = 'Pendente'; item.estoqueAplicado = false; item.estoqueSnapshot = null; item.lancadoCaixa = false;
+    }
+  } catch(e){
+    console.error(e);
+    alert('Não foi possível atualizar o pedido/estoque.');
+  }
+}
+async function deletePedido(id){
+  const item = pedidos.find(x => x.id === id);
+  if(!item) return;
+  if(!confirm(`Excluir pedido de ${item.cliente}?`)) return;
+  try{
+    if(item.estoqueAplicado && item.estoqueSnapshot){
+      await applySnapshot(item.estoqueSnapshot, +1);
+    }
+    await updateDoc(doc(db,'pedidos', id), { deleted: true, status: 'Excluído', estoqueAplicado: false, estoqueSnapshot: null, lancadoCaixa: false });
+    pedidos = pedidos.filter(x => x.id !== id);
+  }catch(e){
+    console.error(e);
+    alert('Não foi possível excluir o pedido.');
+  }
+}
+async function carregar(){
+  els.lista.innerHTML = '<div class="empty">Carregando pedidos...</div>';
+  try{
+    const snap = await getDocs(query(collection(db,'pedidos'), orderBy('createdAt','desc')));
+    pedidos = snap.docs.map(d => ({id:d.id, ...d.data()})).filter(p => !p.deleted);
+    await loadEstoque();
+    updateClientSuggestions();
+    renderHistory();
+    render();
+  }catch(e){
+    console.error(e);
+    els.lista.innerHTML = '<div class="empty">Erro ao carregar pedidos.</div>';
+  }
+}
+function preencherPorTelefone(){
+  const tel = normalizePhone(els.telefone.value);
+  if(tel.length < 8) return;
+  const achado = pedidos.find(p => normalizePhone(p.telefone) === tel);
+  if(achado){
+    els.cliente.value = achado.cliente || '';
+    els.telefone.value = achado.telefone || els.telefone.value;
+  }
+}
+function preencherPorNome(){
+  const nome = (els.cliente.value || '').trim().toLowerCase();
+  if(!nome) return;
+  const achado = pedidos.find(p => (p.cliente || '').trim().toLowerCase() === nome);
+  if(achado){
+    els.cliente.value = achado.cliente || els.cliente.value;
+    if(!els.telefone.value.trim()) els.telefone.value = achado.telefone || '';
+  }
+}
+function filtrados(){
+  const search = els.searchInput.value.trim().toLowerCase();
+  const st = els.statusFilter.value;
+  const dt = els.dateFilter.value;
+  return pedidos.filter(p => {
+    const sOk = !search || [p.cliente,p.telefone,p.pedido].join(' ').toLowerCase().includes(search);
+    const stOk = st === 'todos' || p.status === st;
+    const dOk = !dt || toISO(p.data) === dt;
+    return sOk && stOk && dOk;
+  });
+}
+function groupByDate(rows){
+  const out = {};
+  rows.forEach(r => { (out[r.data] ||= []).push(r); });
+  return out;
+}
+function renderHistory(){
+  const groups = groupByDate(pedidos);
+  const dates = Object.keys(groups).sort((a,b) => {
+    const aI = toISO(a), bI = toISO(b);
+    return aI < bI ? 1 : -1;
+  });
+
+  els.hDias.textContent = dates.length;
+  els.hPedidos.textContent = pedidos.length;
+  els.hPagos.textContent = pedidos.filter(p => p.status === 'Pago').length;
+  els.hValor.textContent = br(pedidos.filter(p => p.status === 'Pago').reduce((a,b) => a + Number(b.valor || 0), 0));
+
+  if(!dates.length){
+    els.historyBody.innerHTML = '<tr><td colspan="5" class="empty">Nenhum pedido salvo ainda.</td></tr>';
+    return;
+  }
+
+  els.historyBody.innerHTML = dates.map(date => {
+    const rows = groups[date];
+    const pagos = rows.filter(r => r.status === 'Pago');
+    const pend = rows.filter(r => r.status === 'Pendente');
+    return `<tr><td>${date}</td><td>${rows.length}</td><td>${pagos.length}</td><td>${pend.length}</td><td>${br(pagos.reduce((a,b) => a + Number(b.valor || 0), 0))}</td></tr>`;
+  }).join('');
+}
+function render(){
+  const rows = filtrados();
+  const filteredDate = els.dateFilter.value;
+  const targetDateBr = filteredDate ? filteredDate.split('-').reverse().join('/') : hoje();
+  const dayRows = pedidos.filter(p => p.data === targetDateBr);
+
+  els.mTotal.textContent = dayRows.length;
+  els.mPago.textContent = dayRows.filter(p => p.status === 'Pago').length;
+  els.mPend.textContent = dayRows.filter(p => p.status === 'Pendente').length;
+  els.mValor.textContent = br(dayRows.filter(p => p.status === 'Pago').reduce((a,b)=>a+Number(b.valor||0),0));
+  els.mDataFiltro.textContent = filteredDate ? targetDateBr : 'Hoje';
+
+  if(!rows.length){
+    els.lista.innerHTML = '<div class="empty">Nenhum pedido encontrado.</div>';
+    return;
+  }
+
+  const groups = groupByDate(rows);
+  const dates = Object.keys(groups).sort((a,b) => {
+    const aI = toISO(a), bI = toISO(b);
+    return aI < bI ? 1 : -1;
+  });
+
+  els.lista.innerHTML = dates.map(date => `
+    <div class="day-group">
+      <div class="day-head">${date}</div>
+      ${groups[date].map(p => `
+        <div class="row">
+          <div data-label="Cliente"><div><strong>${esc(p.cliente)}</strong><br><span class="muted">${esc(p.telefone||'')}</span></div></div>
+          <div data-label="Pedido"><div>${esc(p.pedido)}</div></div>
+          <div data-label="Valor"><div>${br(p.valor)}</div></div>
+          <div data-label="Pagamento"><div>${esc(p.pagamento||'-')}</div></div>
+          <div data-label="Hora"><div>${esc(p.hora||'-')}</div></div>
+          <div data-label="Status"><div><span class="tag ${String(p.status||'Pendente').toLowerCase()}">${esc(p.status||'Pendente')}</span></div></div>
+          <div data-label="Ação">
+            <div class="actions">
+              <button class="a-btn" data-id="${p.id}" data-status="Pago">Pago</button>
+              <button class="a-btn" data-id="${p.id}" data-status="Pendente">Pendente</button>
+              <button class="a-btn delete" data-id="${p.id}" data-delete="1">Excluir</button>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+
+  document.querySelectorAll('.a-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      const id = btn.dataset.id;
+      if(btn.dataset.delete === '1'){
+        await deletePedido(id);
+      } else {
+        await setPedidoStatus(id, btn.dataset.status);
+      }
+      renderHistory();
+      render();
+    });
+  });
+}
+
+els.telefone.addEventListener('input', preencherPorTelefone);
+els.telefone.addEventListener('blur', preencherPorTelefone);
+els.cliente.addEventListener('input', preencherPorNome);
+els.cliente.addEventListener('blur', preencherPorNome);
+
+els.pedido.addEventListener('blur', () => { els.pedido.value = expandPedidoCodes(els.pedido.value); });
+els.pedido.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter'){
+    e.preventDefault();
+    els.pedido.value = expandPedidoCodes(els.pedido.value);
+    els.valor.focus();
+  }
+});
+
+els.addBtn.addEventListener('click', async () => {
+  const cliente = els.cliente.value.trim();
+  const telefone = els.telefone.value.trim();
+  const pedido = expandPedidoCodes(els.pedido.value);
+  const valor = Number(els.valor.value || 0);
+  const pagamento = els.pagamento.value;
+  if(!cliente || !pedido || !valor) return alert('Preencha cliente, pedido e valor.');
+
+  els.addBtn.disabled = true;
+  try{
+    await addDoc(collection(db,'pedidos'), {
+      cliente, telefone, pedido, valor, pagamento,
+      status: 'Pendente',
+      data: hoje(),
+      hora: hora(),
+      lancadoCaixa: false,
+      deleted: false,
+      estoqueAplicado: false,
+      estoqueSnapshot: null,
+      createdAt: serverTimestamp()
+    });
+    els.cliente.value = '';
+    els.telefone.value = '';
+    els.pedido.value = '';
+    els.valor.value = '';
+    await carregar();
+  }catch(e){
+    console.error(e);
+    alert('Não foi possível salvar o pedido.');
+  }finally{
+    els.addBtn.disabled = false;
+  }
+});
+
+[els.searchInput, els.statusFilter, els.dateFilter].forEach(el => {
+  el.addEventListener('input', render);
+  el.addEventListener('change', render);
+});
+els.refreshBtn.addEventListener('click', carregar);
+
+carregar();
+</script>
+</body>
+</html>

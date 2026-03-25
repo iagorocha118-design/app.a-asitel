@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Açaístel App</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#4b007d">
+  <style>
+    :root{
+      --bg:#2b0148;--bg2:#4b007d;--card:#5f0099;--gold:#ffd54a;--text:#fff;--muted:#ead9ff;--line:rgba(255,255,255,.14)
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;font-family:Arial,sans-serif;color:var(--text);
+      background:linear-gradient(180deg,var(--bg),#210038)
+    }
+    .app{
+      min-height:100vh;display:grid;grid-template-rows:auto auto 1fr;
+    }
+    .top{
+      padding:18px 16px 10px;text-align:center
+    }
+    .top h1{
+      margin:0;font-size:38px;font-weight:800
+    }
+    .top h1 span{color:var(--gold)}
+    .top p{
+      margin:8px 0 0;color:var(--muted);font-size:14px
+    }
+    .nav{
+      display:grid;
+      grid-template-columns:repeat(5,minmax(0,1fr));
+      gap:8px;
+      padding:0 12px 12px;
+      position:sticky;top:0;z-index:10;
+      background:linear-gradient(180deg,rgba(43,1,72,.98),rgba(43,1,72,.92));
+      backdrop-filter:blur(8px)
+    }
+    .tab{
+      border:none;border-radius:16px;padding:12px 10px;font:inherit;font-weight:700;
+      background:rgba(255,255,255,.09);color:var(--text);cursor:pointer;
+      border:1px solid var(--line)
+    }
+    .tab.active{
+      background:var(--gold);color:#402700
+    }
+    .frame-wrap{
+      padding:0 12px 12px
+    }
+    iframe{
+      width:100%;height:calc(100vh - 150px);border:none;border-radius:24px;
+      background:#fff;box-shadow:0 16px 40px rgba(0,0,0,.24)
+    }
+    @media (max-width:820px){
+      .nav{
+        grid-template-columns:repeat(3,minmax(0,1fr))
+      }
+      iframe{
+        height:calc(100vh - 210px)
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top">
+      <h1><span>Aça</span>ístel</h1>
+      <p>Raspadinha, painel, pedidos, caixa e estoque em uma tela só</p>
+    </div>
+
+    <div class="nav">
+      <button class="tab active" data-page="raspadinha.html">Raspadinha</button>
+      <button class="tab" data-page="painel-raspadinha.html">Painel</button>
+      <button class="tab" data-page="pedidos.html">Pedidos</button>
+      <button class="tab" data-page="caixa.html">Caixa</button>
+      <button class="tab" data-page="estoque.html">Estoque</button>
+    </div>
+
+    <div class="frame-wrap">
+      <iframe id="appFrame" src="raspadinha.html" title="Açaístel"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const frame = document.getElementById('appFrame');
+    const tabs = [...document.querySelectorAll('.tab')];
+
+    function openPage(page){
+      frame.src = page;
+      tabs.forEach(tab => tab.classList.toggle('active', tab.dataset.page === page));
+      localStorage.setItem('acaiistel_last_tab', page);
+    }
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => openPage(tab.dataset.page));
+    });
+
+    const lastTab = localStorage.getItem('acaiistel_last_tab');
+    if(lastTab){
+      openPage(lastTab);
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

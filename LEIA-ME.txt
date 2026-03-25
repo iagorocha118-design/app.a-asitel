@@ -1,0 +1,44 @@
+AÇAISTEL APP INTEGRADO V11
+
+NOVO:
+- Caixa diário visual ajustado para ficar igual ao modelo
+- Saldo acumulado corrigido somando todos os saldos do Firebase
+- Total vendido no período corrigido
+- Pedidos com histórico diário completo, pesquisa e filtro por data
+- App principal mantido com abas internas
+- Dados já lançados preservados
+
+REGRAS DO FIREBASE
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /pedidos/{docId} {
+      allow read: if true;
+      allow create: if true;
+      allow update: if true;
+      allow delete: if false;
+    }
+    match /caixa_fechamentos/{docId} {
+      allow read: if true;
+      allow create: if true;
+      allow update: if true;
+      allow delete: if false;
+    }
+    match /estoque/{docId} {
+      allow read: if true;
+      allow create: if true;
+      allow update: if true;
+      allow delete: if false;
+    }
+    match /jogadas/{docId} {
+      allow read: if true;
+      allow create: if true;
+      allow update: if true;
+      allow delete: if false;
+    }
+    match /config/{docId} {
+      allow read: if true;
+      allow write: if true;
+    }
+  }
+}

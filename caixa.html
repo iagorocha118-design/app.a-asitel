@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caixa Açaístel Integrado</title>
+<style>
+:root{
+  --bg:#2b0148;
+  --bg2:#43006e;
+  --card:#5c0097;
+  --card2:#6d12ad;
+  --gold:#ffd54a;
+  --green:#18c46b;
+  --red:#ff5c5c;
+  --text:#ffffff;
+  --muted:#ead9ff;
+  --line:rgba(255,255,255,.16);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:linear-gradient(180deg,var(--bg),#210038);
+  color:var(--text);
+}
+.top{
+  padding:24px 16px 10px;
+  text-align:center;
+}
+.top h1{
+  margin:0;
+  font-size:42px;
+  font-weight:800;
+}
+.top p{
+  margin:8px 0 0;
+  color:var(--muted);
+  font-size:18px;
+}
+.wrap{
+  max-width:1560px;
+  margin:0 auto;
+  padding:12px 16px 40px;
+}
+.card{
+  background:linear-gradient(180deg,var(--card),var(--card2));
+  border-radius:24px;
+  padding:20px;
+  margin-bottom:22px;
+  border:1px solid var(--line);
+  box-shadow:0 16px 40px rgba(0,0,0,.24);
+}
+.card h2{
+  margin:0 0 14px;
+  font-size:28px;
+}
+.toolbar{
+  display:grid;
+  grid-template-columns:1fr auto auto auto auto;
+  gap:12px;
+  align-items:end;
+}
+.period-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr auto;
+  gap:12px;
+  align-items:end;
+}
+label{
+  display:block;
+  font-size:14px;
+  color:var(--muted);
+  margin-bottom:6px;
+}
+input,button{font:inherit}
+input[type="number"],input[type="date"],input[type="text"]{
+  width:100%;
+  padding:12px 14px;
+  border:none;
+  border-radius:18px;
+  background:#fff;
+  color:#2b0148;
+}
+.btn{
+  border:none;
+  border-radius:18px;
+  padding:14px 20px;
+  font-weight:700;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.btn.primary{background:var(--gold);color:#442b00}
+.btn.secondary{background:#fff;color:#4a007d}
+.btn.success{background:#18c46b;color:#fff}
+.grid-2{
+  display:grid;
+  grid-template-columns:1.2fr .95fr;
+  gap:18px;
+}
+.table{
+  width:100%;
+  border-collapse:collapse;
+}
+.table th,.table td{
+  padding:12px 10px;
+  border-bottom:1px solid var(--line);
+  text-align:center;
+}
+.table th{
+  color:var(--muted);
+  font-size:14px;
+}
+.table td:first-child,.table th:first-child{
+  text-align:left;
+}
+.table tr:last-child td{
+  border-bottom:none;
+}
+.category{
+  margin-top:8px;
+  margin-bottom:12px;
+  font-size:18px;
+  font-weight:700;
+  color:var(--gold);
+}
+.small-input{
+  max-width:110px;
+  margin:0 auto;
+}
+.total-cell{
+  min-width:90px;
+  display:inline-block;
+  font-weight:700;
+}
+.summary{
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:18px;
+}
+.metric{
+  background:rgba(255,255,255,.08);
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:18px 18px 20px;
+}
+.metric .title{
+  color:var(--muted);
+  font-size:14px;
+  margin-bottom:12px;
+}
+.metric .value{
+  font-size:35px;
+  font-weight:800;
+  line-height:1.05;
+}
+.meta-box{
+  text-align:center;
+  padding:24px 18px;
+  border-radius:24px;
+  font-size:36px;
+  font-weight:800;
+  margin-top:18px;
+}
+.meta-ok{
+  background:rgba(24,196,107,.16);
+  color:#93ffbf;
+  border:1px solid rgba(24,196,107,.35)
+}
+.meta-bad{
+  background:rgba(255,92,92,.14);
+  color:#ffc0c0;
+  border:1px solid rgba(255,92,92,.35)
+}
+.actions{
+  display:flex;
+  gap:8px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+.link-like{
+  color:var(--gold);
+  cursor:pointer;
+  text-decoration:underline;
+}
+.tip{
+  margin-top:10px;
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.4;
+}
+.period-box{
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:18px;
+}
+.empty{
+  padding:16px;
+  color:var(--muted);
+  text-align:center;
+}
+@media (max-width:1180px){
+  .summary,.period-box{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:980px){
+  .grid-2{grid-template-columns:1fr}
+  .toolbar,.period-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+  .top h1{font-size:34px}
+  .summary,.period-box{grid-template-columns:1fr}
+  .toolbar,.period-grid{grid-template-columns:1fr}
+  .metric .value{font-size:28px}
+  .meta-box{font-size:28px}
+  .table th:nth-child(4), .table td:nth-child(4){display:none}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Caixa Açaístel</h1>
+  <p>Sincronizado na nuvem, com período e sincronização dos pedidos pagos</p>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <h2>Fechamento do dia</h2>
+    <div class="toolbar">
+      <div>
+        <label for="data">Data</label>
+        <input type="date" id="data">
+      </div>
+      <button class="btn secondary" id="syncBtn">Sincronizar pedidos pagos</button>
+      <button class="btn success" id="migrateBtn">Migrar histórico local</button>
+      <button class="btn primary" id="salvarBtn">Salvar fechamento</button>
+      <button class="btn secondary" id="buscarBtn">Buscar por data</button>
+    </div>
+    <div class="tip">Sincronizar pedidos pagos recalcula os pedidos pagos do dia. O saldo acumulado soma todos os saldos salvos na nuvem.</div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="category">Açaí no copo</div>
+      <table class="table">
+        <thead><tr><th>Produto</th><th>Qtd</th><th>Valor</th><th>Total</th></tr></thead>
+        <tbody id="produtosCopo"></tbody>
+      </table>
+
+      <div class="category">Açaí na garrafa</div>
+      <table class="table"><tbody id="produtosGarrafa"></tbody></table>
+
+      <div class="category">Bebidas</div>
+      <table class="table"><tbody id="produtosBebidas"></tbody></table>
+
+      <div class="category">Pastéis</div>
+      <table class="table"><tbody id="produtosPasteis"></tbody></table>
+
+      <div class="category">Combos</div>
+      <table class="table"><tbody id="produtosCombos"></tbody></table>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="category">Despesas diárias</div>
+        <table class="table"><tbody id="despesasTable"></tbody></table>
+      </div>
+
+      <div class="card">
+        <div class="category">Contas a pagar</div>
+        <table class="table"><tbody id="contasTable"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="category">Resumo do dia</div>
+    <div class="summary">
+      <div class="metric"><div class="title">Total vendido</div><div class="value" id="totalVendido">R$ 0,00</div></div>
+      <div class="metric"><div class="title">Despesas</div><div class="value" id="totalDespesas">R$ 0,00</div></div>
+      <div class="metric"><div class="title">Contas</div><div class="value" id="totalContas">R$ 0,00</div></div>
+      <div class="metric"><div class="title">Saldo do dia</div><div class="value" id="saldoDia">R$ 0,00</div></div>
+      <div class="metric"><div class="title">Saldo acumulado</div><div class="value" id="saldoAcumulado">R$ 0,00</div></div>
+      <div class="metric"><div class="title">Total vendido no período</div><div class="value" id="totalPeriodo">R$ 0,00</div></div>
+    </div>
+    <div id="metaBox" class="meta-box meta-bad">Meta não batida</div>
+  </div>
+
+  <div class="card">
+    <div class="category">Resumo por período</div>
+    <div class="period-grid">
+      <div>
+        <label for="periodoInicio">Início</label>
+        <input type="date" id="periodoInicio">
+      </div>
+      <div>
+        <label for="periodoFim">Fim</label>
+        <input type="date" id="periodoFim">
+      </div>
+      <button class="btn primary" id="periodoBtn">Calcular período</button>
+    </div>
+
+    <div class="period-box" style="margin-top:18px">
+      <div class="metric"><div class="title">Caixa do período</div><div class="value" id="pVendido">R$ 0,00</div></div>
+      <div class="metric"><div class="title">Despesas</div><div class="value" id="pDespesas">R$ 0,00</div></div>
+      <div class="metric"><div class="title">Contas</div><div class="value" id="pContas">R$ 0,00</div></div>
+      <div class="metric"><div class="title">Saldo</div><div class="value" id="pSaldo">R$ 0,00</div></div>
+      <div class="metric"><div class="title">Dias no período</div><div class="value" id="pDias">0</div></div>
+      <div class="metric"><div class="title">Dias com meta</div><div class="value" id="pMeta">0</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="category">Histórico diário</div>
+    <table class="table">
+      <thead><tr><th>Data</th><th>Total vendido</th><th>Despesas</th><th>Contas</th><th>Saldo</th><th>Meta</th><th>Ação</th></tr></thead>
+      <tbody id="historicoBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, getDocs, query, where, doc, setDoc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBu1hRG2tXqnpZC0aMwADIeHDI4CdOEDCc",
+  authDomain: "raspadinha-atualizada.firebaseapp.com",
+  projectId: "raspadinha-atualizada",
+  storageBucket: "raspadinha-atualizada.firebasestorage.app",
+  messagingSenderId: "287257624054",
+  appId: "1:287257624054:web:79639f835cff59bdb51bd7",
+  measurementId: "G-29CLHSR79B"
+};
+
+const app = initializeApp(firebaseConfig);
+const dbFS = getFirestore(app);
+const META_DIARIA = 350;
+const OLD_STORAGE_KEY = "acaiistel_caixa_diario_v1";
+
+const produtos = {
+  copo:["Açaí 250ml","Açaí 300ml","Açaí 400ml","Açaí 500ml","Açaí 700ml"],
+  garrafa:["Açaí garrafa 300ml","Açaí garrafa 500ml"],
+  bebidas:["Refri lata","Refri 1L"],
+  pasteis:["Pastel"],
+  combos:["Combo 500 + 300"]
+};
+const despesas = ["Motoboy","Embalagem","Gás","Compras","Outros"];
+const contas = ["Aluguel","Energia","Internet","Funcionário","Outros"];
+
+let cloudHistory = {};
+
+function br(v){ return Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"}); }
+function hojeISO(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+function isoToBr(iso){ if(!iso||!iso.includes("-")) return iso; const [y,m,d]=iso.split("-"); return `${d}/${m}/${y}`; }
+function brToIso(br){ if(!br||!br.includes("/")) return br; const [d,m,y]=br.split("/"); return `${y}-${m.padStart(2,"0")}-${d.padStart(2,"0")}`; }
+function normalizeText(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,''); }
+
+function createRows(list, tbodyId, prefix){
+  document.getElementById(tbodyId).innerHTML = list.map((nome,i)=>`
+    <tr>
+      <td>${nome}</td>
+      <td><input class="small-input" type="number" min="0" step="1" id="${prefix}_q_${i}" /></td>
+      <td><input class="small-input" type="number" min="0" step="0.01" id="${prefix}_v_${i}" /></td>
+      <td><span class="total-cell" id="${prefix}_t_${i}">R$ 0,00</span></td>
+    </tr>
+  `).join('');
+}
+function createMoneyRows(list, tbodyId, prefix){
+  document.getElementById(tbodyId).innerHTML = list.map((nome,i)=>`
+    <tr><td>${nome}</td><td><input class="small-input" type="number" min="0" step="0.01" id="${prefix}_m_${i}" /></td></tr>
+  `).join('');
+}
+createRows(produtos.copo,"produtosCopo","copo");
+createRows(produtos.garrafa,"produtosGarrafa","garrafa");
+createRows(produtos.bebidas,"produtosBebidas","bebida");
+createRows(produtos.pasteis,"produtosPasteis","pastel");
+createRows(produtos.combos,"produtosCombos","combo");
+createMoneyRows(despesas,"despesasTable","desp");
+createMoneyRows(contas,"contasTable","conta");
+
+document.getElementById("data").value = hojeISO();
+document.getElementById("periodoInicio").value = hojeISO().slice(0,8) + "01";
+document.getElementById("periodoFim").value = hojeISO();
+
+function calcGrupo(list,prefix){
+  let total=0;
+  list.forEach((_,i)=>{
+    const q=parseFloat(document.getElementById(`${prefix}_q_${i}`).value)||0;
+    const v=parseFloat(document.getElementById(`${prefix}_v_${i}`).value)||0;
+    const t=q*v;
+    total+=t;
+    document.getElementById(`${prefix}_t_${i}`).textContent=br(t);
+  });
+  return total;
+}
+function calcMoneyGrupo(list,prefix){
+  let total=0;
+  list.forEach((_,i)=> total += parseFloat(document.getElementById(`${prefix}_m_${i}`).value)||0);
+  return total;
+}
+function totalVendidoNoPeriodoGlobal(){
+  return Object.values(cloudHistory).reduce((acc,item)=>acc+Number(item.totalVendido||0),0);
+}
+function saldoAcumuladoGlobal(overrideDate=null, currentSaldo=0){
+  let total = Object.values(cloudHistory).reduce((acc,item)=>acc+Number(item.saldoDia||0),0);
+  if(overrideDate){
+    total -= Number(cloudHistory[overrideDate]?.saldoDia || 0);
+    total += Number(currentSaldo || 0);
+  }
+  return total;
+}
+function calcularTudo(){
+  const totalVendido = calcGrupo(produtos.copo,"copo")+calcGrupo(produtos.garrafa,"garrafa")+calcGrupo(produtos.bebidas,"bebida")+calcGrupo(produtos.pasteis,"pastel")+calcGrupo(produtos.combos,"combo");
+  const totalDespesas = calcMoneyGrupo(despesas,"desp");
+  const totalContas = calcMoneyGrupo(contas,"conta");
+  const saldoDia = totalVendido-totalDespesas-totalContas;
+  const dataAtual = document.getElementById("data").value;
+
+  document.getElementById("totalVendido").textContent=br(totalVendido);
+  document.getElementById("totalDespesas").textContent=br(totalDespesas);
+  document.getElementById("totalContas").textContent=br(totalContas);
+  document.getElementById("saldoDia").textContent=br(saldoDia);
+  document.getElementById("saldoAcumulado").textContent=br(saldoAcumuladoGlobal(dataAtual, saldoDia));
+  document.getElementById("totalPeriodo").textContent=br(totalVendidoNoPeriodoGlobal());
+
+  const metaBox=document.getElementById("metaBox");
+  if(totalVendido>=META_DIARIA){
+    metaBox.textContent="Meta batida";
+    metaBox.className="meta-box meta-ok";
+  } else {
+    metaBox.textContent="Meta não batida";
+    metaBox.className="meta-box meta-bad";
+  }
+  return {totalVendido,totalDespesas,totalContas,saldoDia,metaBatida: totalVendido>=META_DIARIA};
+}
+document.body.addEventListener("input", calcularTudo);
+
+function collectGroup(list,prefix){
+  return list.map((nome,i)=>({
+    nome,
+    quantidade:parseFloat(document.getElementById(`${prefix}_q_${i}`).value)||0,
+    valor:parseFloat(document.getElementById(`${prefix}_v_${i}`).value)||0
+  }));
+}
+function collectMoneyGroup(list,prefix){
+  return list.map((nome,i)=>({nome,valor:parseFloat(document.getElementById(`${prefix}_m_${i}`).value)||0}));
+}
+function fillGroup(items,prefix){
+  items.forEach((item,i)=>{
+    const q=document.getElementById(`${prefix}_q_${i}`);
+    const v=document.getElementById(`${prefix}_v_${i}`);
+    if(q) q.value=item.quantidade??"";
+    if(v) v.value=item.valor??"";
+  });
+}
+function fillMoneyGroup(items,prefix){
+  items.forEach((item,i)=>{
+    const m=document.getElementById(`${prefix}_m_${i}`);
+    if(m) m.value=item.valor??"";
+  });
+}
+function clearForm(keepDate=true){
+  document.querySelectorAll('input[type="number"]').forEach(inp=>inp.value="");
+  if(!keepDate) document.getElementById("data").value=hojeISO();
+  calcularTudo();
+}
+function subtractSnapshot(snapshot){
+  if(!snapshot) return;
+  Object.entries(snapshot).forEach(([key,val])=>{
+    const q=document.getElementById(key);
+    if(q) q.value = Math.max(0,(parseFloat(q.value)||0) - Number(val.qty||0));
+  });
+}
+function applySnapshot(snapshot){
+  Object.entries(snapshot || {}).forEach(([key,val])=>{
+    const q=document.getElementById(key);
+    const vId = key.replace('_q_','_v_');
+    const v=document.getElementById(vId);
+    if(q) q.value = (parseFloat(q.value)||0) + Number(val.qty||0);
+    if(v && !(parseFloat(v.value)>0)) v.value = Number(val.unit||0);
+  });
+}
+function parsePedido(pedido, valor){
+  const t = normalizeText(pedido);
+  const matchQty = t.match(/^\\s*(\\d+)\\s+/);
+  const qty = matchQty ? parseInt(matchQty[1],10) : 1;
+  if (t.includes('combo') && t.includes('500') && t.includes('300')) return {key:'combo_q_0', qty, unit: Number(valor||0)/qty};
+  if (t.includes('pastel')) return {key:'pastel_q_0', qty, unit: Number(valor||0)/qty};
+  if (t.includes('garrafa') && t.includes('300')) return {key:'garrafa_q_0', qty, unit: Number(valor||0)/qty};
+  if (t.includes('garrafa') && t.includes('500')) return {key:'garrafa_q_1', qty, unit: Number(valor||0)/qty};
+  if (t.includes('refri') && t.includes('1l')) return {key:'bebida_q_1', qty, unit: Number(valor||0)/qty};
+  if (t.includes('refri') && (t.includes('lata') || !t.includes('1l'))) return {key:'bebida_q_0', qty, unit: Number(valor||0)/qty};
+  if (t.includes('250')) return {key:'copo_q_0', qty, unit: Number(valor||0)/qty};
+  if (t.includes('300')) return {key:'copo_q_1', qty, unit: Number(valor||0)/qty};
+  if (t.includes('400')) return {key:'copo_q_2', qty, unit: Number(valor||0)/qty};
+  if (t.includes('500')) return {key:'copo_q_3', qty, unit: Number(valor||0)/qty};
+  if (t.includes('700')) return {key:'copo_q_4', qty, unit: Number(valor||0)/qty};
+  return null;
+}
+async function syncPedidosPagos(){
+  const dataIso = document.getElementById("data").value;
+  if(!dataIso) return alert("Escolha uma data.");
+
+  try{
+    const docRef = doc(dbFS,"caixa_fechamentos",dataIso);
+    const snap = await getDoc(docRef);
+    const current = snap.exists() ? snap.data() : null;
+    const oldSnapshot = current?.importedSnapshot || null;
+
+    clearForm(true);
+
+    if(current){
+      fillGroup(current.produtos?.copo || [], "copo");
+      fillGroup(current.produtos?.garrafa || [], "garrafa");
+      fillGroup(current.produtos?.bebidas || [], "bebida");
+      fillGroup(current.produtos?.pasteis || [], "pastel");
+      fillGroup(current.produtos?.combos || [], "combo");
+      fillMoneyGroup(current.despesas || [], "desp");
+      fillMoneyGroup(current.contas || [], "conta");
+    }
+
+    if(oldSnapshot){
+      subtractSnapshot(oldSnapshot);
+    }
+
+    const dataBr = isoToBr(dataIso);
+    const pedidosSnap = await getDocs(query(collection(dbFS,'pedidos'), where('data','==',dataBr)));
+    const ativos = pedidosSnap.docs
+      .map(d => ({id:d.id, ...d.data()}))
+      .filter(p => !p.deleted && p.status === 'Pago');
+
+    const newSnapshot = {};
+    let encontrados = 0;
+
+    ativos.forEach(p => {
+      const parsed = parsePedido(p.pedido, Number(p.valor || 0));
+      if(parsed){
+        encontrados++;
+        if(!newSnapshot[parsed.key]) newSnapshot[parsed.key] = {qty:0, unit: parsed.unit};
+        newSnapshot[parsed.key].qty += parsed.qty;
+        if(!(newSnapshot[parsed.key].unit > 0)) newSnapshot[parsed.key].unit = parsed.unit;
+      }
+    });
+
+    applySnapshot(newSnapshot);
+
+    const resumo = calcularTudo();
+    const payload = {
+      data: dataIso,
+      produtos: {
+        copo: collectGroup(produtos.copo,"copo"),
+        garrafa: collectGroup(produtos.garrafa,"garrafa"),
+        bebidas: collectGroup(produtos.bebidas,"bebida"),
+        pasteis: collectGroup(produtos.pasteis,"pastel"),
+        combos: collectGroup(produtos.combos,"combo")
+      },
+      despesas: collectMoneyGroup(despesas,"desp"),
+      contas: collectMoneyGroup(contas,"conta"),
+      totalVendido: resumo.totalVendido,
+      totalDespesas: resumo.totalDespesas,
+      totalContas: resumo.totalContas,
+      saldoDia: resumo.saldoDia,
+      metaBatida: resumo.metaBatida,
+      importedSnapshot: newSnapshot,
+      updatedAt: serverTimestamp()
+    };
+
+    await setDoc(docRef, payload, {merge:true});
+    cloudHistory[dataIso] = { ...(cloudHistory[dataIso]||{}), ...payload };
+    renderHistorico();
+    calcularTudo();
+
+    if(encontrados === 0){
+      alert("Nenhum pedido pago encontrado nessa data para sincronizar.");
+    } else {
+      alert(`${encontrados} pedido(s) pago(s) sincronizado(s) com o caixa.`);
+    }
+  }catch(e){
+    console.error(e);
+    alert("Não foi possível sincronizar os pedidos pagos.");
+  }
+}
+async function salvarFechamento(){
+  const data=document.getElementById("data").value;
+  if(!data) return alert("Escolha uma data.");
+  const atualSnap = await getDoc(doc(dbFS,"caixa_fechamentos",data));
+  const importedSnapshot = atualSnap.exists() ? (atualSnap.data().importedSnapshot || {}) : {};
+  const resumo = calcularTudo();
+
+  const payload = {
+    data,
+    produtos:{
+      copo:collectGroup(produtos.copo,"copo"),
+      garrafa:collectGroup(produtos.garrafa,"garrafa"),
+      bebidas:collectGroup(produtos.bebidas,"bebida"),
+      pasteis:collectGroup(produtos.pasteis,"pastel"),
+      combos:collectGroup(produtos.combos,"combo")
+    },
+    despesas:collectMoneyGroup(despesas,"desp"),
+    contas:collectMoneyGroup(contas,"conta"),
+    totalVendido:resumo.totalVendido,
+    totalDespesas:resumo.totalDespesas,
+    totalContas:resumo.totalContas,
+    saldoDia:resumo.saldoDia,
+    metaBatida:resumo.metaBatida,
+    importedSnapshot,
+    updatedAt:serverTimestamp()
+  };
+  await setDoc(doc(dbFS,"caixa_fechamentos",data), payload, {merge:true});
+  cloudHistory[data] = { ...(cloudHistory[data]||{}), ...payload };
+  renderHistorico();
+  calcularTudo();
+  alert("Fechamento salvo na nuvem.");
+}
+async function buscarPorData(){
+  const data=document.getElementById("data").value;
+  if(!data) return alert("Escolha uma data.");
+  const snap = await getDoc(doc(dbFS,"caixa_fechamentos",data));
+  if(!snap.exists()) return alert("Nenhum fechamento encontrado nessa data.");
+  const item = snap.data();
+  clearForm(true);
+  fillGroup(item.produtos?.copo || [], "copo");
+  fillGroup(item.produtos?.garrafa || [], "garrafa");
+  fillGroup(item.produtos?.bebidas || [], "bebida");
+  fillGroup(item.produtos?.pasteis || [], "pastel");
+  fillGroup(item.produtos?.combos || [], "combo");
+  fillMoneyGroup(item.despesas || [], "desp");
+  fillMoneyGroup(item.contas || [], "conta");
+  calcularTudo();
+}
+async function loadCloudHistory(){
+  const snap = await getDocs(collection(dbFS,"caixa_fechamentos"));
+  cloudHistory = {};
+  snap.forEach(d => { cloudHistory[d.id] = d.data(); });
+  renderHistorico();
+  calcularTudo();
+}
+function abrirHistorico(data){
+  document.getElementById("data").value = data;
+  buscarPorData();
+}
+function renderHistorico(){
+  const body = document.getElementById("historicoBody");
+  const keys = Object.keys(cloudHistory).sort().reverse();
+  if(!keys.length){
+    body.innerHTML = `<tr><td colspan="7" class="empty">Nenhum fechamento salvo ainda.</td></tr>`;
+    document.getElementById("totalPeriodo").textContent = br(0);
+    document.getElementById("saldoAcumulado").textContent = br(0);
+    return;
+  }
+  body.innerHTML = keys.map(data => {
+    const item = cloudHistory[data];
+    return `<tr>
+      <td>${isoToBr(data)}</td>
+      <td>${br(item.totalVendido)}</td>
+      <td>${br(item.totalDespesas)}</td>
+      <td>${br(item.totalContas)}</td>
+      <td>${br(item.saldoDia)}</td>
+      <td style="color:${item.metaBatida ? '#93ffbf' : '#ffb0b0'};font-weight:700">${item.metaBatida ? 'Bateu' : 'Não bateu'}</td>
+      <td><div class="actions"><span class="link-like" onclick="abrirHistorico('${data}')">Abrir</span></div></td>
+    </tr>`;
+  }).join('');
+  document.getElementById("totalPeriodo").textContent = br(totalVendidoNoPeriodoGlobal());
+  document.getElementById("saldoAcumulado").textContent = br(saldoAcumuladoGlobal());
+}
+function calcularPeriodo(){
+  const ini=document.getElementById("periodoInicio").value;
+  const fim=document.getElementById("periodoFim").value;
+  if(!ini || !fim) return alert("Escolha início e fim.");
+  const rows = Object.keys(cloudHistory).filter(d => d>=ini && d<=fim).sort();
+  let v=0,des=0,c=0,s=0,meta=0;
+  rows.forEach(d=>{
+    const item=cloudHistory[d];
+    v+=Number(item.totalVendido||0);
+    des+=Number(item.totalDespesas||0);
+    c+=Number(item.totalContas||0);
+    s+=Number(item.saldoDia||0);
+    if(item.metaBatida) meta++;
+  });
+  document.getElementById("pVendido").textContent=br(v);
+  document.getElementById("pDespesas").textContent=br(des);
+  document.getElementById("pContas").textContent=br(c);
+  document.getElementById("pSaldo").textContent=br(s);
+  document.getElementById("pDias").textContent=rows.length;
+  document.getElementById("pMeta").textContent=meta;
+}
+async function migrarHistoricoLocal(){
+  const old = JSON.parse(localStorage.getItem(OLD_STORAGE_KEY) || "{}");
+  const datas = Object.keys(old);
+  if(!datas.length) return alert("Nenhum histórico local encontrado neste aparelho.");
+  for(const data of datas){
+    await setDoc(doc(dbFS,"caixa_fechamentos",data), old[data], {merge:true});
+  }
+  await loadCloudHistory();
+  alert(`${datas.length} fechamento(s) local(is) migrado(s) para a nuvem.`);
+}
+
+document.getElementById("syncBtn").addEventListener("click", syncPedidosPagos);
+document.getElementById("salvarBtn").addEventListener("click", salvarFechamento);
+document.getElementById("buscarBtn").addEventListener("click", buscarPorData);
+document.getElementById("migrateBtn").addEventListener("click", migrarHistoricoLocal);
+document.getElementById("periodoBtn").addEventListener("click", calcularPeriodo);
+
+window.abrirHistorico = abrirHistorico;
+
+loadCloudHistory();
+calcularTudo();
+</script>
+</body>
+</html>
